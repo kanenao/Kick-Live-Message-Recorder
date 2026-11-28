@@ -1,0 +1,13 @@
+import assert from "node:assert/strict";
+import {parseSharedRanking,SharedRankingClient,SHARED_RANKING_URL} from "../electron/shared-ranking.ts";
+const at=new Date().toISOString();
+const payload={status:"OK",server:"LIVE Ranking Server",kickFetchedAt:at,kickStale:false,kick:[{id:"example",viewers:100,receivedComments:null,activeUsers:0,kicksGift:null,giftedSubscriptions:197,giftedSubscriptionsReceived:null,thumbnail:"https://evil.example/x"},{id:"example",viewers:1},{id:"../admin",viewers:1}]};
+const parsed=parseSharedRanking(payload);
+assert.equal(parsed.rows.length,1);assert.equal(parsed.rows[0].comments,null);assert.equal(parsed.rows[0].active,0);assert.equal(parsed.rows[0].giftSubs,null);assert.equal(parsed.rows[0].thumbnail,null);
+assert.equal(parseSharedRanking({...payload,kickStale:true}).stale,true);
+assert.throws(()=>parseSharedRanking({...payload,status:"error"}));
+assert.equal(parseSharedRanking({...payload,kick:Array.from({length:60},(_,i)=>({id:"test"+i,viewers:i}))}).rows.length,50);
+let requests=0;
+const client=new SharedRankingClient(async (url,options)=>{requests++;assert.equal(url,SHARED_RANKING_URL);assert.equal(options.credentials,"omit");assert.equal(options.redirect,"error");return new Response(JSON.stringify(payload),{headers:{"Content-Type":"application/json"}});});
+await Promise.all([client.get(),client.get()]);await client.get();assert.equal(requests,1);
+console.log("shared ranking tests passed");
