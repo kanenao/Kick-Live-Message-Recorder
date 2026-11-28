@@ -1,3 +1,4 @@
+import {SharedKickRanking} from "./SharedKickRanking";
 import {observationStatus} from "../shared/ranking-observation";
 import {SUPPORT_WINDOW_SECONDS,SUPPORT_ZERO_CONFIRM_SECONDS,SUPPORT_TARGET_LIMIT} from "../../electron/ranking-support-policy";
 import type {SupportObservation} from "../../electron/ranking-support";
@@ -20,7 +21,7 @@ function SmoothRankingThumbnail({source,refreshed}:{source:string|null;refreshed
   const candidate=target&&target!==shown?target:null;
   return <>{!shown&&<span className="ranking-thumb-placeholder">LIVE</span>}{shown&&<img key={shown} className="ranking-thumb-ready" src={shown} alt="" referrerPolicy="no-referrer"/>}{candidate&&<img key={candidate} className="ranking-thumb-pending" src={candidate} alt="" loading="lazy" decoding="async" referrerPolicy="no-referrer" onLoad={()=>setShown(candidate)} onError={()=>{if(candidate!==source)setFailed(candidate);}}/>}</>;
 }
-export function KickRanking({pageVisible,configured,desktop,onSettings,registered,canRegister,onRegister,recoverVod,recoverChat,model,onModelChange}:{pageVisible:boolean;configured:boolean;desktop:boolean;onSettings:()=>void;registered:string[];canRegister:boolean;onRegister:(slug:string)=>boolean;recoverVod:boolean;recoverChat:boolean;model:string;onModelChange:(model:string)=>void}){
+function LocalKickRanking({pageVisible,configured,desktop,onSettings,registered,canRegister,onRegister,recoverVod,recoverChat,model,onModelChange}:{pageVisible:boolean;configured:boolean;desktop:boolean;onSettings:()=>void;registered:string[];canRegister:boolean;onRegister:(slug:string)=>boolean;recoverVod:boolean;recoverChat:boolean;model:string;onModelChange:(model:string)=>void}){
   const [scope,setScope]=useState<RankingScope>("ja");
   const [snapshots,setSnapshots]=useState<Partial<Record<RankingScope,RankingSnapshot>>>({});
   const [search,setSearch]=useState("");
@@ -282,4 +283,12 @@ export function KickRanking({pageVisible,configured,desktop,onSettings,registere
 
     <p className="ranking-caption">視聴者増加数は前回取得からの増減です。チャット投稿数や全期間の記録ではありません。通常・追っかけ録画を選択可能です。追っかけ録画はサーバーに残る映像のみ取得を試行します。</p>
   </section>;
+}
+
+export function KickRanking(props:Parameters<typeof LocalKickRanking>[0]){
+  const [source,setSource]=useState<"shared"|"local">("shared");
+  return <><div className="ranking-sort-tabs" role="group" aria-label="ランキング取得元">
+    <button type="button" aria-pressed={source==="shared"} onClick={()=>setSource("shared")}>かなちんランキング（共通サーバー）</button>
+    <button type="button" aria-pressed={source==="local"} onClick={()=>setSource("local")}>従来のローカルランキング</button>
+  </div>{source==="shared"?<SharedKickRanking pageVisible={props.pageVisible} desktop={props.desktop} recoverVod={props.recoverVod} recoverChat={props.recoverChat}/>:<LocalKickRanking {...props}/>}</>;
 }

@@ -1,3 +1,5 @@
+import {SharedRankingClient} from "./shared-ranking";
+const sharedRankingClient = new SharedRankingClient();
 import {RankingSupportActivity} from "./ranking-support";
 import {supportRetryDelayMs,SUPPORT_GROUP_COUNT,SUPPORT_TARGET_LIMIT,supportFeedState} from "./ranking-support-policy";
 import {supportTargetGroups,stableTargetGroups} from "./ranking-support-targets";
@@ -1497,6 +1499,7 @@ function registerIpcHandlers(): void {
     return result;
   });
 
+  ipcMain.handle("kick:shared-ranking",event=>{assertTrustedSender(event);return sharedRankingClient.get();});
   ipcMain.handle("kick:ranking-background:get",event=>{assertTrustedSender(event);return rankingBackground.getStatus();});
   ipcMain.handle("kick:ranking-background:set",(event,enabled:unknown,scope:unknown)=>{
     assertTrustedSender(event);if(typeof enabled!=="boolean"||(scope!=="ja"&&scope!=="all"))throw Error("ランキング収集設定が不正です。");

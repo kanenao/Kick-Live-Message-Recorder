@@ -215,6 +215,7 @@ const api = {
   getRegisteredRanks: ():Promise<Record<"ja"|"all",import("./kick-ranking").RankingSnapshot|null>> => ipcRenderer.invoke("kick:registered-ranks"),
   getRankingChatActivity: (scope:"ja"|"all",enabled:boolean,selected:string|null=null):Promise<{rows:Array<{slug:string;messages:number;state:"connected"|"connecting"|"recent"|"unavailable";observedSeconds:number;ratePerMinute:number|null;recentMessages:number|null;activeUsers:number|null;activeSeconds:number;activeComplete:boolean;activeMinuteUsers:number|null;activeMinuteSeconds:number}>;support:import("./ranking-support").SupportObservation[];message:string;targets:number;connected:number}> => ipcRenderer.invoke("kick:ranking-chat-activity",scope,enabled,selected),
   getKickRankingHistory: (scope:"ja"|"all",hours:24|168|720,slug:string|null):Promise<import("./kick-ranking-history").RankingHistory> => ipcRenderer.invoke("kick:ranking-history",scope,hours,slug),
+  getSharedRanking: ():Promise<import("./shared-ranking").SharedRankingSnapshot> => ipcRenderer.invoke("kick:shared-ranking"),
   getKickRanking: (scope: "ja" | "all"): Promise<import("./kick-ranking").RankingSnapshot> => ipcRenderer.invoke("kick:ranking",scope),
   listActiveLiveRecordings: (): Promise<string[]> => ipcRenderer.invoke("recording:active-live"),
   checkKickChannels: (slugs: string[]): Promise<KickChannelCheck[]> => ipcRenderer.invoke("kick:check-channels", slugs),
